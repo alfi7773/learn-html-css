@@ -18,7 +18,7 @@ header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        
+
         .logo {
             background-image: url(../img/logo.svg);
             background-repeat: no-repeat;
@@ -56,9 +56,12 @@ header {
 }
 
 
-h1 {
+h1,
+h2 {
     text-align: center;
 }
+
+
 
 header {
     .joti-one-regular {
@@ -84,7 +87,8 @@ section {
     color: white;
 
     .cards1 {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, 400px);
         gap: 30px;
 
         .card {
@@ -95,6 +99,13 @@ section {
             padding: 20px;
             color: white;
             border-radius: 10px;
+
+            a {
+                text-decoration: none;
+                color: white;
+            }
+
+
         }
 
         .card:hover {
@@ -106,15 +117,18 @@ section {
     .cards2 {
         display: grid;
         grid-template-columns: repeat(3, 400px);
+        row-gap: 30px;
         gap: 30px;
 
         .card {
             width: 400px;
             background-color: rgba(98, 0, 0, 0.9);
-            text-align: center;
+            text-align: start;
             line-height: 1.5;
             padding: 20px;
             border-radius: 10px;
+
+
         }
 
         .card:hover {
@@ -123,3 +137,24 @@ section {
         }
     }
 }
+
+/* details [open]{
+    font-size: 15px;
+    font-weight: 100;
+} */
+
+
+details summary {
+    font-size: 25px;
+}
+
+
+
+/* .first {
+    background-image: url(../img/first.png);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    width: 300px;
+    height: 200px;
+} */
