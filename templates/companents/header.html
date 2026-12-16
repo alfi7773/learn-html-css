@@ -9,12 +9,17 @@
             <a href="{% url "tests" %}">test</a>
             <a href="">levels</a>
             <a href="">thems</a>
-        </nav>
-        <div class="account">
-            {% if request.user.is_authenticated %}
-              <img src="https://u.livelib.ru/album/1005932432/o/jxc51ghf/o-o.jpeg" alt="пользователь">
-              <h1>Nicname</h1>
-            {% endif %}
-        </div>
+            {% if user.is_authenticated %}
+            <span>{{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}">Войти</a>
+            <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+    </nav>
+        
     </div>
 </header>

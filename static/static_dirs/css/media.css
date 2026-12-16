@@ -1,57 +1,206 @@
-@media (max-width: 400px) {
+/* Сетка: три колонки на широких экранах. */
+section .cards1,
+section .cards2 {
+    width: calc(100% - 40px);
+    max-width: 1260px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
-    header {
+section .cards1 .card,
+section .cards2 .card {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 
-        .container {
-            /* display: block; */
+section .card img,
+.question-card img {
+    max-width: 100%;
+    height: auto;
+}
 
-            .logo {
-                width: 150px;
-                height: 40px;
-            }
+section .card pre,
+.question-card pre {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
 
-            nav {
-                display: none;
-            }
+.level-info,
+.question-card,
+.answer span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 
-            .account {
-                img {
-                    width: 30px;
-                    height: 30px;
-                }
+.level-button {
+    white-space: normal;
+}
 
-                h1 {
-                    font-size: 10px;
-                }
-            }
-        }
+@media (max-width: 1050px) {
+    section .cards1,
+    section .cards2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    header .container {
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    header .container nav {
+        gap: 12px 20px;
+        flex-wrap: wrap;
+    }
+
+    header .container .logo {
+        width: 220px;
+        height: 56px;
+        background-size: contain;
+    }
+
+    header .container .account img {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+@media (max-width: 700px) {
+    header .container {
+        gap: 8px 12px;
+    }
+
+    header .container .logo {
+        width: 160px;
+        height: 42px;
+    }
+
+    header .container .account {
+        min-width: 0;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    header .container .account img {
+        width: 34px;
+        height: 34px;
+    }
+
+    header .container nav {
+        order: 3;
+        flex: 1 0 100%;
+        gap: 4px 8px;
+    }
+
+    header .container nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 4px 6px;
     }
 
     section {
+        gap: 24px;
+        padding: 24px 0 32px;
+    }
+
+    section .cards1,
+    section .cards2 {
+        width: calc(100% - 28px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    section .cards1 .card,
+    section .cards2 .card {
+        padding: 16px;
+    }
+
+    details summary {
+        font-size: 1.125rem;
+    }
+
+    .levels-container,
+    .tests {
+        padding: 16px 14px 28px;
+    }
+
+    .tests {
+        margin: 16px auto;
+    }
+
+    .levels-header,
+    .test-header {
+        margin-bottom: 20px;
+    }
+
+    .levels-header h1,
+    .test-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .level-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .level-number {
+        align-self: flex-start;
+    }
+
+    .level-info {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .level-button,
+    .finish-test {
         display: block;
-        
-        .cards1 {
-            max-width: 100%;
-            width: 200px;
-            margin: 0 auto;
-            display: block;
-            .card {
-                width: 200px;
-                margin: 10px;
-            }
-        }
+        width: 100%;
+        min-height: 44px;
+        text-align: center;
+    }
 
-        .cards2 {
-            grid-template-columns: repeat(1, 100px);
-            gap: 0;
-            max-width: 100%;
-            width: 200px;
-            margin: 0 auto;
+    .question-card {
+        padding: 14px;
+    }
 
-            .card {
-                width: 200px;
-                margin: 10px;
-            }
-        }
+    .answers {
+        gap: 8px;
+    }
+
+    .answer {
+        min-height: 44px;
+        padding: 10px 12px;
+    }
+
+    .auth {
+        margin: 24px auto;
+        padding: 22px 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .auth input[type="text"],
+    .auth input[type="password"],
+    .auth button[type="submit"] {
+        min-height: 44px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 380px) {
+    .auth h1,
+    .levels-header h1,
+    .test-header h1 {
+        font-size: 1.35rem;
+    }
+
+    .auth,
+    .level-card,
+    .question-card {
+        padding: 12px;
     }
 }

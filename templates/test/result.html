@@ -1,36 +1,41 @@
-
 {% extends "base.html" %}
 
 {% block content %}
+<div class="tests">
+    <div class="test-header">
+        <h1>Результат теста</h1>
+        <h2>{{ result.level.title }}</h2>
+        <p>
+            Правильных ответов:
+            <strong>{{ result.score }} из {{ result.total }}</strong>
+            ({{ result.percentage|floatformat:"-2" }}%)
+        </p>
+    </div>
 
-<h1>Результат теста</h1>
+    <h2>Разбор ответов</h2>
 
-<h2>{{ result.level.title }}</h2>
+    {% for item in result.review %}
+        <article class="question-card">
+            <h3>{{ forloop.counter }}. {{ item.question }}</h3>
+            <p><strong>Ваш ответ:</strong> {{ item.selected }}</p>
 
-<h3>
-    {{ result.score }} / {{ result.total }}
-</h3>
+            {% if item.is_correct %}
+                <p><strong>Верно.</strong></p>
+            {% else %}
+                <p><strong>Неверно.</strong></p>
+                <p><strong>Правильный ответ:</strong> {{ item.correct }}</p>
+                {% if item.explanation %}
+                    <p><strong>Почему:</strong> {{ item.explanation|linebreaksbr }}</p>
+                {% else %}
+                    <p>Объяснение к этому вопросу пока не добавлено.</p>
+                {% endif %}
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>Для этой попытки подробный разбор не сохранён.</p>
+    {% endfor %}
 
-<h2>
-    {{ result.percentage }}%
-</h2>
-
-{% if result.percentage >= 80 %}
-
-    <p>Отличный результат!</p>
-
-{% elif result.percentage >= 50 %}
-
-    <p>Хорошая работа! Есть куда расти.</p>
-
-{% else %}
-
-    <p>Попробуй повторить материал и пройти тест снова.</p>
-
-{% endif %}
-
-<a href="{% url 'tests' %}">
-    Вернуться к уровням
-</a>
-
+    <p><a href="{% url 'levels' result.level_id %}">Пройти ещё раз</a></p>
+    <p><a href="{% url 'tests' %}">Вернуться к уровням</a></p>
+</div>
 {% endblock content %}

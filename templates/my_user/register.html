@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="auth">
+    <h1>Регистрация</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <ul role="alert">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <p>
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {% if form.username.errors %}
+                <span role="alert">{{ form.username.errors.0 }}</span>
+            {% endif %}
+        </p>
+
+        <p>
+            {{ form.password1.label_tag }}
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <span role="alert">{{ form.password1.errors.0 }}</span>
+            {% endif %}
+        </p>
+
+        <p>
+            {{ form.password2.label_tag }}
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <span role="alert">{{ form.password2.errors.0 }}</span>
+            {% endif %}
+        </p>
+
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <p><a href="{% url 'login' %}">Уже есть аккаунт? Войти</a></p>
+</div>
+{% endblock content %}
+

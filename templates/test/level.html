@@ -1,49 +1,50 @@
-
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="tests">
     <div class="test-header">
         <h1>{{ level.title }}</h1>
-        <p>Внимательно прочитайте вопросы и выберите один правильный ответ.</p>
+        <p>Выберите один ответ на каждый вопрос.</p>
     </div>
 
-    <form method="POST">
-        {% csrf_token %}
+    {% if setup_error %}
+        <p>{{ setup_error }}</p>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
 
-        {% for question in questions %}
-            <div class="question-card">
+            {% for row in rows %}
+                <fieldset class="question-card">
+                    <legend>{{ forloop.counter }}. {{ row.text }}</legend>
 
-                <h3>
-                    <span>{{ forloop.counter }}</span>
-                    {{ question.text }}
-                </h3>
+                    {% if row.error %}
+                        <p id="error-{{ row.id }}" role="alert">{{ row.error }}</p>
+                    {% endif %}
 
-                <div class="answers">
-                    {% for answer in question.answers.all %}
-                        <label class="answer">
-                            <input
-                                type="radio"
-                                name="question_{{ question.id }}"
-                                value="{{ answer.id }}"
-                                required
-                            >
-                            <span>{{ answer.text }}</span>
-                        </label>
-                    {% empty %}
-                        <p>У этого вопроса пока нет вариантов ответа.</p>
-                    {% endfor %}
-                </div>
+                    <div class="answers">
+                        {% for answer in row.answers %}
+                            <label class="answer">
+                                <input
+                                    type="radio"
+                                    name="{{ row.field_name }}"
+                                    value="{{ answer.pk }}"
+                                    {% if row.selected_id == answer.pk %}checked{% endif %}
+                                    {% if row.error %}aria-describedby="error-{{ row.id }}"{% endif %}
+                                    required
+                                >
+                                <span>{{ answer.text }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
 
-            </div>
-        {% endfor %}
+            <button type="submit" class="finish-test">
+                Завершить тест
+            </button>
+        </form>
+    {% endif %}
 
-        <button type="submit" class="finish-test">
-            Завершить тест
-        </button>
-
-    </form>
+    <p><a href="{% url 'tests' %}">Вернуться к уровням</a></p>
 </div>
-
 {% endblock content %}

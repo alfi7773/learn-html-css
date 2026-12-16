@@ -1,6 +1,5 @@
-
-from django.db import models
 from django.conf import settings
+from django.db import models
 
 
 class Level(models.Model):
@@ -15,9 +14,14 @@ class Question(models.Model):
     level = models.ForeignKey(
         Level,
         on_delete=models.CASCADE,
-        related_name='questions'
+        related_name="questions",
     )
     text = models.TextField()
+    explanation = models.TextField(
+        "Объяснение правильного ответа",
+        blank=True,
+        help_text="Этот текст появится в разборе, если ученик ошибётся.",
+    )
 
     def __str__(self):
         return self.text
@@ -27,7 +31,7 @@ class Answer(models.Model):
     question = models.ForeignKey(
         Question,
         on_delete=models.CASCADE,
-        related_name='answers'
+        related_name="answers",
     )
     text = models.CharField(max_length=255)
     is_correct = models.BooleanField(default=False)
@@ -41,17 +45,18 @@ class TestResult(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
-        blank=True
+        blank=True,
     )
     level = models.ForeignKey(
         Level,
         on_delete=models.CASCADE,
-        related_name='results'
+        related_name="results",
     )
     score = models.PositiveIntegerField(default=0)
     total = models.PositiveIntegerField(default=0)
     percentage = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    review = models.JSONField(default=list, blank=True, editable=False)
 
     def __str__(self):
-        return f'{self.level.title} - {self.score}/{self.total}'
+        return f"{self.level.title} - {self.score}/{self.total}"
