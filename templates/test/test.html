@@ -1,13 +1,42 @@
+
 {% extends "base.html" %}
 
-<h1>HTML TEST</h1>
+{% block content %}
+<div class="all">
 
-{% for level in levels %}
-    <a href="{% url 'test' level.id %}">
-        {{ level.number }}. {{ level.title }}
-    </a>
-{% endfor %}
+<div class="levels-container">
 
-{% comment %} {% for quest in  %}
+    <div class="levels-header">
+        <h1>HTML TEST</h1>
+        <p>Проверь свои знания HTML и переходи на следующий уровень!</p>
+    </div>
 
-{% endfor %} {% endcomment %}
+    <div class="levels-list">
+
+        {% for level in levels %}
+            <div class="level-card">
+
+                <div class="level-number">
+                    {{ level.number }}
+                </div>
+
+                <div class="level-info">
+                    <h3>{{ level.title }}</h3>
+                    <p>Проверь свои знания и пройди тест этого уровня.</p>
+                </div>
+
+                <a href="{% url 'levels' level.id %}" class="level-button">
+                    Начать тест
+                </a>
+
+            </div>
+        {% empty %}
+            <p class="empty-levels">Пока нет доступных уровней.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+</div>
+
+{% endblock content %}

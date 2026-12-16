@@ -3,52 +3,47 @@
 
 {% block content %}
 
-<h1>{{ level.title }}</h1>
+<div class="tests">
+    <div class="test-header">
+        <h1>{{ level.title }}</h1>
+        <p>Внимательно прочитайте вопросы и выберите один правильный ответ.</p>
+    </div>
 
-<form method="POST">
+    <form method="POST">
+        {% csrf_token %}
 
-    {% csrf_token %}
+        {% for question in questions %}
+            <div class="question-card">
 
-    {% for question in questions %}
+                <h3>
+                    <span>{{ forloop.counter }}</span>
+                    {{ question.text }}
+                </h3>
 
-        <div>
+                <div class="answers">
+                    {% for answer in question.answers.all %}
+                        <label class="answer">
+                            <input
+                                type="radio"
+                                name="question_{{ question.id }}"
+                                value="{{ answer.id }}"
+                                required
+                            >
+                            <span>{{ answer.text }}</span>
+                        </label>
+                    {% empty %}
+                        <p>У этого вопроса пока нет вариантов ответа.</p>
+                    {% endfor %}
+                </div>
 
-            <h3>
-                {{ forloop.counter }}. {{ question.text }}
-            </h3>
+            </div>
+        {% endfor %}
 
-            {% for answer in question.answers.all %}
-
-                <label>
-                    <input
-                        type="radio"
-                        name="question_{{ question.id }}"
-                        value="{{ answer.id }}"
-                    >
-
-                    {{ answer.text }}
-                </label>
-
-                <br>
-
-            {% endfor %}
-
-        </div>
-
-        <hr>
-
-    {% empty %}
-
-        <p>В этом уровне пока нет вопросов.</p>
-
-    {% endfor %}
-
-    {% if questions %}
-        <button type="submit">
+        <button type="submit" class="finish-test">
             Завершить тест
         </button>
-    {% endif %}
 
-</form>
+    </form>
+</div>
 
 {% endblock content %}
