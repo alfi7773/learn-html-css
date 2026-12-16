@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Результат теста</h1>
+
+<h2>{{ result.level.title }}</h2>
+
+<h3>
+    {{ result.score }} / {{ result.total }}
+</h3>
+
+<h2>
+    {{ result.percentage }}%
+</h2>
+
+{% if result.percentage >= 80 %}
+
+    <p>Отличный результат!</p>
+
+{% elif result.percentage >= 50 %}
+
+    <p>Хорошая работа! Есть куда расти.</p>
+
+{% else %}
+
+    <p>Попробуй повторить материал и пройти тест снова.</p>
+
+{% endif %}
+
+<a href="{% url 'tests' %}">
+    Вернуться к уровням
+</a>
+
+{% endblock content %}

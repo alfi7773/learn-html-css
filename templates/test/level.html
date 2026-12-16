@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ level.title }}</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {% for question in questions %}
+
+        <div>
+
+            <h3>
+                {{ forloop.counter }}. {{ question.text }}
+            </h3>
+
+            {% for answer in question.answers.all %}
+
+                <label>
+                    <input
+                        type="radio"
+                        name="question_{{ question.id }}"
+                        value="{{ answer.id }}"
+                    >
+
+                    {{ answer.text }}
+                </label>
+
+                <br>
+
+            {% endfor %}
+
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p>В этом уровне пока нет вопросов.</p>
+
+    {% endfor %}
+
+    {% if questions %}
+        <button type="submit">
+            Завершить тест
+        </button>
+    {% endif %}
+
+</form>
+
+{% endblock content %}
