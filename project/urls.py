@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('hyper.urls')),
     path('auth/', include('my_user.urls')),
+    path('test/', include('tests.urls')),
 ]

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     
     'hyper',
     'my_user',
+    'tests',
 ]
 
 MIDDLEWARE = [

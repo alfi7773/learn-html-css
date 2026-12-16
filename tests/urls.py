@@ -2,6 +2,15 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('levels/', views.Level, name='level'),
-    
+    path('test/', views.home, name='tests'),
+    path('level/<int:level_id>/', views.test, name='levels'),
 ]
+
+# from django.urls import path
+# from .views import home, test, result
+
+# urlpatterns = [
+#     path("", home, name="home"),
+#     path("test/<int:level_id>/", test, name="test"),
+#     path("result/<int:level_id>/", result, name="result"),
+# ]
