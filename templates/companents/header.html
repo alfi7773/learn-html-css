@@ -7,8 +7,8 @@
         </a>
         <nav>
             <a href="{% url "tests" %}">test</a>
-            <a href="">levels</a>
-            <a href="">thems</a>
+            <a href="{% url "tests" %}">levels</a>
+            <a href="{% url "themes" %}">thems</a>
             {% if user.is_authenticated %}
             <span>{{ user.username }}</span>
             <form method="post" action="{% url 'logout' %}" class="logout-form">

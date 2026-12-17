@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="themes">
+        {% for theme in themes %}
+          <h2>{{theme.title}}</h2>
+          <p>{{theme.description}}</p>
+        {% endfor %}
+    </div>
+{% endblock content %}
