@@ -1,9 +1,20 @@
 {% extends "base.html" %}
+
 {% block content %}
-    <div class="themes">
+<main class="topic-page" lang="ru">
+    <h1>Темы по HTML и CSS</h1>
+    <p class="topic-intro">Выбери тему, чтобы прочитать объяснение и примеры.</p>
+
+    <div class="topic-grid">
         {% for theme in themes %}
-          <h2>{{theme.title}}</h2>
-          <p>{{theme.description}}</p>
+            <a class="topic-card" href="{% url 'theme_detail' theme.pk %}">
+                <h2>{{ theme.title }}</h2>
+                <p>{{ theme.description|truncatewords:32 }}</p>
+                <span class="topic-open">Открыть тему &rarr;</span>
+            </a>
+        {% empty %}
+            <p>Темы пока не добавлены.</p>
         {% endfor %}
     </div>
+</main>
 {% endblock content %}

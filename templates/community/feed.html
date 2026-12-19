@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="community-page">
+    <h1>Учебные обсуждения</h1>
+    <p class="community-note">
+        Задавай вопросы по урокам, делись примерами кода и помогай другим разобраться.
+        Не публикуй пароли, ключи API и личные данные.
+    </p>
+
+    <form class="community-card" method="post" enctype="multipart/form-data"
+          action="{% url 'community:feed' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Опубликовать</button>
+    </form>
+
+    {% for post in page %}
+        <article class="community-card">
+            {% include "community/post.html" with post=post only %}
+            <a href="{% url 'community:thread' post.pk %}">
+                Открыть обсуждение · Ответов: {{ post.reply_count }}
+            </a>
+        </article>
+    {% empty %}
+        <p>Пока нет публикаций. Начни с вопроса по уроку или полезного примера.</p>
+    {% endfor %}
+
+    {% if page.has_other_pages %}
+        <nav class="community-pages" aria-label="Страницы обсуждений">
+            {% if page.has_previous %}
+                <a href="?page={{ page.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+                <a href="?page={{ page.next_page_number }}">Дальше</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</main>
+{% endblock content %}

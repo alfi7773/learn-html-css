@@ -1,49 +1,95 @@
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="auth">
     <h1>Регистрация</h1>
 
     <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
 
-        {% if form.non_field_errors %}
-            <ul role="alert">
-                {% for error in form.non_field_errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+        {% for error in form.non_field_errors %}
+            <p role="alert">{{ error }}</p>
+        {% endfor %}
 
-        <p>
+        <div class="auth-field">
             {{ form.username.label_tag }}
             {{ form.username }}
-            {% if form.username.errors %}
-                <span role="alert">{{ form.username.errors.0 }}</span>
-            {% endif %}
-        </p>
+            {{ form.username.errors }}
+        </div>
 
-        <p>
+        <div class="auth-field">
             {{ form.password1.label_tag }}
-            {{ form.password1 }}
-            {% if form.password1.errors %}
-                <span role="alert">{{ form.password1.errors.0 }}</span>
-            {% endif %}
-        </p>
+            <div class="password-field">
+                {{ form.password1 }}
+                <button
+                    type="button"
+                    class="password-toggle"
+                    aria-label="Показать пароль"
+                    aria-controls="{{ form.password1.id_for_label }}"
+                    hidden
+                ><span aria-hidden="true">👁</span></button>
+            </div>
+            {{ form.password1.errors }}
+        </div>
 
-        <p>
+        <div class="auth-field">
             {{ form.password2.label_tag }}
-            {{ form.password2 }}
-            {% if form.password2.errors %}
-                <span role="alert">{{ form.password2.errors.0 }}</span>
-            {% endif %}
-        </p>
+            <div class="password-field">
+                {{ form.password2 }}
+                <button
+                    type="button"
+                    class="password-toggle"
+                    aria-label="Показать повтор пароля"
+                    aria-controls="{{ form.password2.id_for_label }}"
+                    hidden
+                ><span aria-hidden="true">👁</span></button>
+            </div>
+            {{ form.password2.errors }}
+        </div>
+
+        <fieldset class="study-mode">
+            <legend>{{ form.study_mode.label }}</legend>
+            {{ form.study_mode }}
+            {{ form.study_mode.errors }}
+        </fieldset>
+
+        <div class="auth-field" id="study-group-field">
+            {{ form.study_group.label_tag }}
+            {{ form.study_group }}
+            {{ form.study_group.errors }}
+            <small>В списке только группы, открытые для записи.</small>
+        </div>
 
         <button type="submit">Зарегистрироваться</button>
     </form>
 
-    <p><a href="{% url 'login' %}">Уже есть аккаунт? Войти</a></p>
+    <p>
+        <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+            Уже есть аккаунт? Войти
+        </a>
+    </p>
 </div>
-{% endblock content %}
 
+<script>
+    (() => {
+        const groupField = document.getElementById("study-group-field");
+        const groupSelect = document.getElementById("{{ form.study_group.id_for_label|escapejs }}");
+        const form = groupSelect.form;
+
+        function syncGroupField() {
+            const selected = form.querySelector('input[name="study_mode"]:checked');
+            const inGroup = selected?.value === "group";
+            groupField.hidden = !inGroup;
+            groupSelect.disabled = !inGroup;
+            groupSelect.required = inGroup;
+        }
+
+        form.addEventListener("change", (event) => {
+            if (event.target.name === "study_mode") syncGroupField();
+        });
+
+        syncGroupField();
+    })();
+</script>
+{% endblock content %}

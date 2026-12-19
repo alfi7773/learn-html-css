@@ -15,27 +15,30 @@
     <h2>Разбор ответов</h2>
 
     {% for item in result.review %}
-        <article class="question-card">
-            <h3>{{ forloop.counter }}. {{ item.question }}</h3>
-            <p><strong>Ваш ответ:</strong> {{ item.selected }}</p>
+    <article class="question-card">
+        <h3>{{ forloop.counter }}. {{ item.question }}</h3>
+        <p><strong>Ваш ответ:</strong> {{ item.selected }}</p>
 
-            {% if item.is_correct %}
-                <p><strong>Верно.</strong></p>
-            {% else %}
-                <p><strong>Неверно.</strong></p>
-                <p><strong>Правильный ответ:</strong> {{ item.correct }}</p>
-                {% if item.explanation %}
-                    <p><strong>Почему:</strong> {{ item.explanation|linebreaksbr }}</p>
-                {% else %}
-                    <p>Объяснение к этому вопросу пока не добавлено.</p>
-                {% endif %}
-            {% endif %}
-        </article>
+        {% if item.is_correct %}
+        <p><strong>Верно.</strong></p>
+        {% else %}
+        <p><strong>Неверно.</strong></p>
+        <p><strong>Правильный ответ:</strong> {{ item.correct }}</p>
+        {% if item.explanation %}
+        <p><strong>Почему:</strong> {{ item.explanation|linebreaksbr }}</p>
+        {% else %}
+        <p>Объяснение к этому вопросу пока не добавлено.</p>
+        {% endif %}
+        {% endif %}
+    </article>
     {% empty %}
-        <p>Для этой попытки подробный разбор не сохранён.</p>
+    <p>Для этой попытки подробный разбор не сохранён.</p>
     {% endfor %}
 
     <p><a href="{% url 'levels' result.level_id %}">Пройти ещё раз</a></p>
-    <p><a href="{% url 'tests' %}">Вернуться к уровням</a></p>
+    <p><a href="{% url 'tests' %}?course={{ result.level.course|urlencode }}">
+            Вернуться к уровням
+        </a>
+    </p>
 </div>
 {% endblock content %}

@@ -1,4 +1,5 @@
 from django.db import models
+from hyper.courses import Course
 
 from django.contrib.auth.models import User
 
@@ -19,6 +20,14 @@ class Themes(models.Model):
 
     title = models.CharField("название темы", max_length=100)
     description = models.TextField("подробнее о теме")
+    course = models.CharField(
+        "Курс",
+        max_length=20,
+        choices=Course.choices,
+        default=Course.HTML,
+        db_index=True,
+    )
+
 
 class MoreAboutThemes(models.Model):
 

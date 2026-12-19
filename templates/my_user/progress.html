@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="study-panel">
+    <h1>Мой прогресс</h1>
+
+    {% if profile.group %}
+        <p>Учебная группа: <strong>{{ profile.group.name }}</strong></p>
+    {% else %}
+        <p>Самостоятельное обучение</p>
+    {% endif %}
+
+    {% if attempt_count %}
+        <p>Всего попыток: {{ attempt_count }}. Разбор по последней попытке каждого уровня.</p>
+        {% include "my_user/progress_summary.html" %}
+
+        <h2>Последние попытки</h2>
+        <ul class="progress-history">
+            {% for attempt in recent_attempts %}
+                <li>
+                    <a href="{% url 'result' attempt.pk %}">{{ attempt.level.title }}</a>:
+                    {{ attempt.score }} из {{ attempt.total }}
+                    · {{ attempt.created_at|date:"d.m.Y H:i" }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Чтобы увидеть сильные стороны и темы для повторения, пройди первый тест после входа.</p>
+    {% endif %}
+
+    <p><a href="{% url 'tests' %}">Перейти к тестам</a></p>
+
+    {% if teacher_groups %}
+        <h2>Группы, которые я веду</h2>
+        <ul class="progress-history">
+            {% for group in teacher_groups %}
+                <li><a href="{% url 'group_progress' group.pk %}">{{ group.name }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</main>
+{% endblock content %}

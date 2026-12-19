@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="topic-page topic-page-detail" lang="ru">
+    <a class="topic-back" href="{% url 'themes' %}">&larr; Все темы</a>
+
+    <article class="topic-lesson">
+        <h1>{{ theme.title }}</h1>
+        <p class="topic-intro">{{ theme.description|linebreaksbr }}</p>
+
+        {% for part in parts %}
+            <div class="topic-part">
+                <p>{{ part.description|linebreaksbr }}</p>
+
+                {% if part.image %}
+                    <img
+                        src="{{ part.image.url }}"
+                        alt="Иллюстрация к теме «{{ theme.title }}»"
+                        loading="lazy"
+                    >
+                {% endif %}
+
+                {% if part.more_descriptoin %}
+                    <p>{{ part.more_descriptoin|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="topic-intro">Подробное объяснение пока не добавлено.</p>
+        {% endfor %}
+    </article>
+
+    <div class="topic-ai" id="topic-ai">
+    <h2>Спросить ИИ по теме</h2>
+
+    {% if user.is_authenticated %}
+        <form method="post" action="#topic-ai">
+            {% csrf_token %}
+            <label for="ai-question">Что непонятно в этом уроке?</label>
+            <textarea
+                id="ai-question"
+                name="question"
+                rows="4"
+                maxlength="1000"
+                placeholder="Например: когда использовать padding, а когда margin?"
+                required
+            >{{ question }}</textarea>
+            <p class="topic-ai-note">
+                Вопрос отправляется в OpenAI. Не вводи личные данные.
+            </p>
+            <button type="submit">Спросить ИИ</button>
+        </form>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}">
+                Войди в аккаунт
+            </a>, чтобы задать вопрос.
+        </p>
+    {% endif %}
+
+    {% if ai_error %}
+        <p class="topic-ai-error" role="alert">{{ ai_error }}</p>
+    {% endif %}
+
+    {% if ai_answer %}
+        <h3>Ответ помощника</h3>
+        <div class="topic-ai-answer">{{ ai_answer }}</div>
+    {% endif %}
+</div>
+
+</main>
+{% endblock content %}

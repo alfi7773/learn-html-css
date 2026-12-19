@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="study-panel">
+    <p><a href="{% url 'progress' %}">&larr; К панели прогресса</a></p>
+    <h1>{{ group.name }}</h1>
+    <p>Учеников: {{ students|length }}</p>
+
+    {% for student in students %}
+        <article class="progress-student">
+            <h2>{{ student.name }}</h2>
+            <p>Всего попыток: {{ student.attempt_count }}</p>
+
+            {% if student.attempt_count %}
+                {% include "my_user/progress_summary.html" with summary=student.summary only %}
+            {% else %}
+                <p>Тесты ещё не пройдены.</p>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>В этой группе пока нет учеников.</p>
+    {% endfor %}
+</main>
+{% endblock content %}

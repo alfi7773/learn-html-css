@@ -2,8 +2,16 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from .views import *
 
+from django.urls import path
+
+from . import views
+
+
 urlpatterns = [
-    path('', base_html, name='main'),
-    path('css/', css_part, name='css'),
-    path('themes/', themes, name='themes'),
+    path("", views.course_home, name="main"),
+    path("learn/html/", views.base_html, name="html_lesson"),
+    path("css/", views.css_part, name="css"),
+    path("courses/<slug:course_slug>/", views.course_detail, name="course_detail"),
+    path("themes/", views.themes, name="themes"),
+    path("themes/<int:theme_id>/", views.theme_detail, name="theme_detail"),
 ]

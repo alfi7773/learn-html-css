@@ -9,7 +9,10 @@
             <a href="{% url "tests" %}">test</a>
             <a href="{% url "tests" %}">levels</a>
             <a href="{% url "themes" %}">thems</a>
+            <a href="{% url 'pet_home' %}">Персонаж</a>
             {% if user.is_authenticated %}
+            <a href="{% url 'progress' %}">Прогресс</a>
+            <a href="{% url 'community:feed' %}">Обсуждения</a>
             <span>{{ user.username }}</span>
             <form method="post" action="{% url 'logout' %}" class="logout-form">
                 {% csrf_token %}

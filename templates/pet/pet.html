@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="all">
+    <div class="pet-page">
+        <div class="pet-header">
+            <h1>{{ pet.name }}</h1>
+            <p class="pet-coins">
+                Монеты: <strong>{{ pet.coins }}</strong>
+            </p>
+            <p class="pet-hint">
+                За каждый пройденный тест начисляется {{ coins_per_test }} монет.
+                Элемент скина стоит {{ skin_price }} монет.
+            </p>
+        </div>
+
+        {% if error %}
+            <p role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="pet-stage">
+            <div class="pet-body{% for skin in skins %}{% if skin.owned %} has-{{ skin.code }}{% endif %}{% endfor %}">
+                <span class="pet-hat"></span>
+                <span class="pet-glasses"></span>
+                <span class="pet-cape"></span>
+                <span class="pet-wings"></span>
+                <span class="pet-boots"></span>
+                <span class="pet-face"></span>
+            </div>
+        </div>
+
+        <h2>Скины</h2>
+        <div class="pet-skins">
+            {% for skin in skins %}
+                <div class="pet-skin">
+                    <span class="pet-skin-name">{{ skin.title }}</span>
+
+                    {% if skin.owned %}
+                        <span class="pet-skin-done">Открыт</span>
+                    {% else %}
+                        <form method="post" action="{% url 'pet_buy' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="code" value="{{ skin.code }}">
+                            <input type="hidden" name="confirm" value="1">
+                            <button
+                                type="submit"
+                                {% if pet.coins < skin_price %}disabled{% endif %}
+                            >
+                                Купить за {{ skin_price }}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2>Последние тесты</h2>
+        <ul class="pet-attempts">
+            {% for attempt in attempts %}
+                <li>
+                    {{ attempt.level.title }}:
+                    {{ attempt.score }} из {{ attempt.total }}
+                </li>
+            {% empty %}
+                <li>Пока нет пройденных тестов.</li>
+            {% endfor %}
+        </ul>
+
+        <p><a href="{% url 'tests' %}">Пройти тест и получить монеты</a></p>
+    </div>
+</div>
+{% endblock content %}

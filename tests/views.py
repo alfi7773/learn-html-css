@@ -2,13 +2,29 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
+from pet.models import Pet
+from hyper.courses import get_course_or_404
+
+
 from .models import Level, TestResult
 
 
 @require_GET
 def home(request):
-    levels = Level.objects.order_by("number", "id")
-    return render(request, "test/test.html", {"levels": levels})
+    levels = Level.objects.order_by("course", "number", "id")
+    course_slug = request.GET.get("course")
+    course_title = ""
+
+    if course_slug:
+        course = get_course_or_404(course_slug)
+        levels = levels.filter(course=course.value)
+        course_title = course.label
+
+    return render(request, "test/test.html", {
+        "levels": levels,
+        "course_title": course_title,
+        "course_slug": course_slug,
+    })
 
 
 @require_http_methods(["GET", "POST"])
@@ -92,6 +108,10 @@ def test(request, level_id):
                     pk__in=guest_results,
                     user__isnull=True,
                 ).update(user=request.user)
+
+            pet = Pet.objects.filter(user=request.user).first()
+            if pet is not None:
+                pet.award_for_test(attempt)
         else:
             request.session["guest_test_results"] = (
                 guest_results + [attempt.pk]

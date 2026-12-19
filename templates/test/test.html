@@ -1,19 +1,24 @@
-
 {% extends "base.html" %}
 
 {% block content %}
 <div class="all">
 
-<div class="levels-container">
+    <div class="levels-container">
 
-    <div class="levels-header">
-        <h1>HTML TEST</h1>
-        <p>Проверь свои знания HTML и переходи на следующий уровень!</p>
-    </div>
+        <div class="levels-header">
+            <h1>{% if course_title %}Тесты по {{ course_title }}{% else %}Все тесты{% endif %}</h1>
 
-    <div class="levels-list">
+            {% if course_slug %}
+            <p>
+                <a href="{% url 'course_detail' course_slug %}">&larr; К курсу</a>
+            </p>
+            {% endif %}
 
-        {% for level in levels %}
+        </div>
+
+        <div class="levels-list">
+
+            {% for level in levels %}
             <div class="level-card">
 
                 <div class="level-number">
@@ -30,13 +35,13 @@
                 </a>
 
             </div>
-        {% empty %}
+            {% empty %}
             <p class="empty-levels">Пока нет доступных уровней.</p>
-        {% endfor %}
+            {% endfor %}
+
+        </div>
 
     </div>
-
-</div>
 </div>
 
 {% endblock content %}

@@ -20,7 +20,19 @@
 
         <p>
             {{ form.password.label_tag }}
-            {{ form.password }}
+            <div class="password-field">
+    {{ form.password }}
+    <button
+        type="button"
+        class="password-toggle"
+        aria-label="Показать пароль"
+        aria-controls="{{ form.password.id_for_label }}"
+        hidden
+    >
+        <span aria-hidden="true">👁</span>
+    </button>
+</div>
+
             {% if form.password.errors %}
                 <span role="alert">{{ form.password.errors.0 }}</span>
             {% endif %}
@@ -36,7 +48,12 @@
         <button type="submit">Войти</button>
     </form>
 
-        <p><a href="{% url 'register' %}">Нет аккаунта? Зарегистрироваться</a></p>
+        <p>
+    <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+        Нет аккаунта? Зарегистрироваться
+    </a>
+</p>
+
 
 </div>
 {% endblock content %}

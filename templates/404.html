@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 | Learn HTML &amp; CSS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background:
+                radial-gradient(ellipse at 50% 35%, #300808, transparent 65%),
+                #000;
+            color: #fff;
+            font-family: system-ui, sans-serif;
+        }
+
+        .terminal {
+            width: min(100%, 680px);
+            overflow: hidden;
+            border: 1px solid #8e4646;
+            border-radius: 20px;
+            background: #110505;
+            box-shadow: 0 20px 90px #000, 0 0 48px #820d0d38;
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-bottom: 1px solid #8e4646;
+            background: rgba(98, 0, 0, 0.9);
+            color: #ffe1e1;
+            font: 0.8rem ui-monospace, monospace;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .terminal-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff9595;
+        }
+
+        .terminal-dots span:nth-child(2) { opacity: 0.75; }
+        .terminal-dots span:nth-child(3) { opacity: 0.5; }
+
+        .terminal-content {
+            padding: clamp(20px, 6vw, 48px);
+        }
+
+        .error-code {
+            margin: 0;
+            color: #ffc4c4;
+            font: 900 clamp(4.5rem, 19vw, 10rem) / 0.9 ui-monospace, monospace;
+            text-shadow: 4px 0 #b32032, -4px 0 #932037, 0 0 30px #ff3b5555;
+            animation: glitch 600ms ease-out 1;
+        }
+
+        @keyframes glitch {
+            25% { transform: translateX(-3px) skewX(-4deg); }
+            50% { transform: translateX(3px) skewX(3deg); }
+            75% { transform: translateX(-1px); }
+        }
+
+        h1 {
+            margin: 22px 0 8px;
+            font-size: clamp(1.5rem, 5vw, 2.35rem);
+            line-height: 1.15;
+        }
+
+        .description {
+            margin: 0 0 20px;
+            color: #e6caca;
+            line-height: 1.6;
+        }
+
+        .command {
+            margin: 0 0 24px;
+            padding: 12px 14px;
+            border-left: 3px solid #ff8585;
+            background: #000;
+            color: #ffb2b2;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 18px;
+            border: 1px solid #a85151;
+            border-radius: 10px;
+            background: rgba(98, 0, 0, 0.9);
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .actions a.secondary {
+            background: transparent;
+        }
+
+        .actions a:hover {
+            background: #850e0e;
+        }
+
+        .actions a:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 420px) {
+            .actions a {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .error-code {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="terminal">
+        <div class="terminal-bar" aria-hidden="true">
+            <div class="terminal-dots">
+                <span></span><span></span><span></span>
+            </div>
+            learn-html-css / router
+        </div>
+
+        <div class="terminal-content">
+            <p class="error-code" aria-hidden="true">404</p>
+            <h1>Маршрут потерялся</h1>
+            <p class="description">
+                Страница не найдена. Возможно, ссылка устарела или в адресе опечатка.
+                Уроки всё ещё на месте.
+            </p>
+            <p class="command"><code>&gt; route.match() &rarr; null // 404</code></p>
+
+            <div class="actions">
+                <a href="{% url 'main' %}">&larr; На главную</a>
+                <a class="secondary" href="{% url 'themes' %}">К темам &rarr;</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

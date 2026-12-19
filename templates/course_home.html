@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="topic-page" lang="ru">
+    <h1>Выбери курс</h1>
+    <p class="topic-intro">Читай темы, проверяй знания и следи за прогрессом.</p>
+
+    <div class="topic-grid">
+        {% for course in courses %}
+            <a class="topic-card" href="{% url 'course_detail' course.slug %}">
+                <h2>{{ course.title }}</h2>
+                <p>{{ course.description }}</p>
+                <span class="topic-open">Открыть курс &rarr;</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Здесь можно добавить свои блоки главной страницы. -->
+</main>
+{% endblock content %}

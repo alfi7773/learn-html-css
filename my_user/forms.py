@@ -1,26 +1,19 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+
+from .study_models import StudyGroup
 
 
-class LoginForm(forms.Form):
-    username = forms.CharField(
-        label="Логин",
-        max_length=150,
-        widget=forms.TextInput(
-            attrs={
-                "autofocus": True,
-                "autocomplete": "username",
-                "placeholder": "Логин",
-            }
-        ),
-    )
+User = get_user_model()
+
+
+class LoginForm(AuthenticationForm):
+    username = AuthenticationForm.base_fields["username"]
     password = forms.CharField(
         label="Пароль",
-        widget=forms.PasswordInput(
-            attrs={
-                "autocomplete": "current-password",
-                "placeholder": "Пароль",
-            }
-        ),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
     remember_me = forms.BooleanField(
         label="Запомнить меня",
@@ -28,89 +21,52 @@ class LoginForm(forms.Form):
         initial=True,
     )
 
-    def __init__(self, *args, request=None, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.request = request
+        self.fields["username"].label = "Логин"
+
+
+class RegisterForm(UserCreationForm):
+    SOLO = "solo"
+    GROUP = "group"
+
+    study_mode = forms.ChoiceField(
+        label="Как ты обучаешься?",
+        choices=[
+            (SOLO, "Обучаюсь сам"),
+            (GROUP, "Обучаюсь в группе"),
+        ],
+        widget=forms.RadioSelect,
+        initial=SOLO,
+    )
+    study_group = forms.ModelChoiceField(
+        label="Учебная группа",
+        queryset=StudyGroup.objects.none(),
+        required=False,
+        empty_label="Выбери группу",
+    )
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Логин"
+        self.fields["password1"].label = "Пароль"
+        self.fields["password2"].label = "Повтори пароль"
+        self.fields["study_group"].queryset = StudyGroup.objects.filter(
+            is_open=True
+        )
 
     def clean(self):
         cleaned = super().clean()
-        username = cleaned.get("username")
-        password = cleaned.get("password")
+        mode = cleaned.get("study_mode")
 
-        if username and password and self.request is not None:
-            from django.contrib.auth import authenticate
-
-            user = authenticate(
-                self.request,
-                username=username,
-                password=password,
-            )
-            if user is None:
-                raise forms.ValidationError("Неверный логин или пароль.")
-            cleaned["user"] = user
-
-        return cleaned
-
-
-class RegisterForm(forms.Form):
-    username = forms.CharField(
-        label="Логин",
-        max_length=150,
-        widget=forms.TextInput(
-            attrs={
-                "autofocus": True,
-                "autocomplete": "username",
-                "placeholder": "Логин",
-            }
-        ),
-    )
-    password1 = forms.CharField(
-        label="Пароль",
-        widget=forms.PasswordInput(
-            attrs={
-                "autocomplete": "new-password",
-                "placeholder": "Пароль",
-            }
-        ),
-    )
-    password2 = forms.CharField(
-        label="Повторите пароль",
-        widget=forms.PasswordInput(
-            attrs={
-                "autocomplete": "new-password",
-                "placeholder": "Повторите пароль",
-            }
-        ),
-    )
-
-    def clean_username(self):
-        from django.contrib.auth import get_user_model
-
-        username = self.cleaned_data["username"].strip()
-
-        if len(username) < 3:
-            raise forms.ValidationError("Логин должен быть не короче 3 символов.")
-
-        if get_user_model().objects.filter(username__iexact=username).exists():
-            raise forms.ValidationError("Такой логин уже занят.")
-
-        return username
-
-    def clean(self):
-        cleaned = super().clean()
-        first = cleaned.get("password1")
-        second = cleaned.get("password2")
-
-        if first and second and first != second:
-            raise forms.ValidationError("Пароли не совпадают.")
-
-        if first:
-            from django.contrib.auth.password_validation import validate_password
-            from django.core.exceptions import ValidationError
-
-            try:
-                validate_password(first)
-            except ValidationError as error:
-                raise forms.ValidationError(list(error.messages))
+        if mode == self.GROUP:
+            if "study_group" not in self.errors and not cleaned.get("study_group"):
+                self.add_error("study_group", "Выбери открытую учебную группу.")
+        elif mode == self.SOLO:
+            cleaned["study_group"] = None
 
         return cleaned

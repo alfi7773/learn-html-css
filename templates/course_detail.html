@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="topic-page" lang="ru">
+    <a class="topic-back" href="{% url 'main' %}">&larr; Все курсы</a>
+
+    <h1>{{ course_title }}</h1>
+    <p class="topic-intro">{{ course_description }}</p>
+
+    <div class="course-links">
+        {% if course_slug == "html" %}
+            <a href="{% url 'html_lesson' %}">Открыть готовый урок HTML</a>
+        {% elif course_slug == "css" %}
+            <a href="{% url 'css' %}">Открыть готовый урок CSS</a>
+        {% endif %}
+
+        <a href="{% url 'tests' %}?course={{ course_slug|urlencode }}">
+            Тесты по {{ course_title }}
+        </a>
+    </div>
+
+    <h2>Темы курса</h2>
+
+    <div class="topic-grid">
+        {% for theme in themes %}
+            <a class="topic-card" href="{% url 'theme_detail' theme.pk %}">
+                <h3>{{ theme.title }}</h3>
+                <p>{{ theme.description|truncatewords:32 }}</p>
+                <span class="topic-open">Читать объяснение &rarr;</span>
+            </a>
+        {% empty %}
+            <p>Темы для этого курса пока не добавлены.</p>
+        {% endfor %}
+    </div>
+</main>
+{% endblock content %}

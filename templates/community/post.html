@@ -1,0 +1,12 @@
+<p class="community-meta">
+    <strong>{{ post.author.username }}</strong>
+    · {{ post.created_at|date:"d.m.Y H:i" }}
+</p>
+<p class="community-text">{{ post.text }}</p>
+
+{% if post.has_image %}
+    <img class="community-image"
+         src="{% url 'community:image' post.pk %}"
+         alt="Изображение к публикации"
+         loading="lazy">
+{% endif %}

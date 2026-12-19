@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="community-page">
+    <a href="{% url 'community:feed' %}">&larr; Все обсуждения</a>
+    <h1>Обсуждение</h1>
+
+    <article class="community-card">
+        {% include "community/post.html" with post=post only %}
+    </article>
+
+    <h2>Ответы</h2>
+
+    {% for reply in replies %}
+        <article class="community-card community-reply">
+            <p class="community-meta">
+                <strong>{{ reply.author.username }}</strong>
+                · {{ reply.created_at|date:"d.m.Y H:i" }}
+            </p>
+            <p class="community-text">{{ reply.text }}</p>
+        </article>
+    {% empty %}
+        <p>Ответов ещё нет.</p>
+    {% endfor %}
+
+    <form class="community-card" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Ответить</button>
+    </form>
+</main>
+{% endblock content %}
