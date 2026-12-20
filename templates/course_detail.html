@@ -12,6 +12,8 @@
             <a href="{% url 'html_lesson' %}">Открыть готовый урок HTML</a>
         {% elif course_slug == "css" %}
             <a href="{% url 'css' %}">Открыть готовый урок CSS</a>
+        {% elif course_slug == "javascript" %}
+            <a href="{% url 'js' %}">Открыть готовый урок Java Script</a>
         {% endif %}
 
         <a href="{% url 'tests' %}?course={{ course_slug|urlencode }}">
@@ -21,7 +23,7 @@
 
     <h2>Темы курса</h2>
 
-    <div class="topic-grid">
+    <div class="topic-grid2">
         {% for theme in themes %}
             <a class="topic-card" href="{% url 'theme_detail' theme.pk %}">
                 <h3>{{ theme.title }}</h3>

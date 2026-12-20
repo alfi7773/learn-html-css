@@ -625,6 +625,16 @@ summary:focus-visible {
 .topic-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    /* display: flex;
+    flex-direction: column; */
+    gap: 16px;
+}
+
+.topic-grid2 {
+    /* display: grid; */
+    /* grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); */
+    display: flex;
+    flex-direction: column;
     gap: 16px;
 }
 
@@ -715,7 +725,7 @@ summary:focus-visible {
     padding: 12px;
     border: 1px solid #bb8b8b;
     border-radius: 8px;
-    /* background: #180505; */
+    background: #180505;
     color: #fff;
     font: inherit;
     font-size: 16px;
@@ -1084,7 +1094,7 @@ summary:focus-visible {
     border: 1px solid #b87979;
     border-radius: 8px;
     background: #180505;
-    color: #fff;
+    /* color: #fff; */
     font: inherit;
     font-size: 16px;
 }
@@ -1127,6 +1137,7 @@ summary:focus-visible {
     justify-content: space-between;
     gap: 12px;
 }
+
 body::before {
     content: "";
     position: absolute;
@@ -1207,6 +1218,252 @@ main.topic-page:not(.topic-page-detail) {
     color: #fff;
 }
 
-.topic-page > h2 {
+.topic-page>h2 {
     margin-bottom: 14px;
+}
+
+.pet-page {
+    max-width: 900px;
+    margin-inline: auto;
+    padding: clamp(14px, 4vw, 32px);
+    color: #fff;
+}
+
+.wallet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-block: 16px;
+}
+
+.wallet>div {
+    padding: 12px;
+    border: 1px solid #a85151;
+    border-radius: 12px;
+    background: rgba(98, 0, 0, 0.9);
+    text-align: center;
+}
+
+.wallet span {
+    display: block;
+    font-size: 0.8rem;
+    color: #f0d3d3;
+}
+
+.wallet strong {
+    font-size: 1.3rem;
+}
+
+.dragon-arena {
+    margin-block: 20px;
+    padding: 18px;
+    border: 1px solid #8e4646;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 30%, #3a0b0b, #0b0202 70%);
+}
+
+.dragon-stage {
+    display: grid;
+    place-items: center;
+    height: clamp(260px, 46vw, 380px);
+    cursor: grab;
+    touch-action: none;
+    perspective: 900px;
+}
+
+.dragon-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.dragon {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;
+    transition: transform 0.08s linear;
+    animation: hover 4s ease-in-out infinite;
+}
+
+@keyframes hover {
+    50% {
+        translate: 0 -12px;
+    }
+}
+
+.dragon>span {
+    position: absolute;
+    display: block;
+}
+
+.dragon-body {
+    inset: 34% 18% 22% 8%;
+    background: var(--body);
+    border-radius: 60% 40% 55% 45%;
+    box-shadow: inset -12px -10px 24px #0006, 0 18px 40px #000a;
+    transform: translateZ(10px);
+}
+
+.dragon-neck {
+    inset: 16% 30% 52% 34%;
+    background: var(--body);
+    border-radius: 50%;
+    transform: translateZ(14px);
+}
+
+.dragon-head {
+    inset: 4% 22% 74% 40%;
+    background: var(--body);
+    border-radius: 55% 45% 40% 60%;
+    box-shadow: inset -8px -6px 14px #0007;
+    transform: translateZ(20px);
+}
+
+.dragon-eye {
+    inset: 28% auto auto 26%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+}
+
+.dragon-wings {
+    inset: 8% 46% 34% 34%;
+    background: linear-gradient(160deg, var(--accent), transparent 70%);
+    border-radius: 60% 10% 70% 20%;
+    transform: translateZ(-30px) rotate(-12deg);
+    transform-origin: right center;
+    animation: flap 3.2s ease-in-out infinite;
+}
+
+@keyframes flap {
+    50% {
+        transform: translateZ(-30px) rotate(-26deg) scale(1.05);
+    }
+}
+
+.dragon-tail {
+    inset: auto 2% 12% auto;
+    width: 90px;
+    height: 34px;
+    background: linear-gradient(90deg, var(--body), var(--accent));
+    border-radius: 50% 20% 20% 50%;
+    transform: translateZ(-6px) rotate(12deg);
+}
+
+.dragon-horns,
+.dragon-crown,
+.dragon-armor {
+    display: none;
+}
+
+.dragon-horns {
+    position: absolute;
+    inset: -14px auto auto 12px;
+    width: 12px;
+    height: 26px;
+    background: var(--accent);
+    border-radius: 40% 40% 10% 10%;
+    transform: rotate(-18deg);
+    box-shadow: 18px 4px 0 var(--accent);
+}
+
+.dragon-crown {
+    position: absolute;
+    inset: -20px auto auto 46px;
+    width: 34px;
+    height: 16px;
+    background: linear-gradient(90deg, #ffd166, #fff3c4, #ffd166);
+    clip-path: polygon(0 100%, 12% 30%, 30% 70%, 50% 0, 70% 70%, 88% 30%, 100% 100%);
+}
+
+.dragon-armor {
+    position: absolute;
+    inset: 40% 24% 30% 12%;
+    background: repeating-linear-gradient(115deg, #d8d8e0, #8d8d99 12px);
+    border-radius: 12px;
+    opacity: 0.85;
+    transform: translateZ(18px);
+}
+
+.dragon.has-horns .dragon-horns {
+    display: block;
+}
+
+.dragon.has-crown .dragon-crown {
+    display: block;
+}
+
+.dragon.has-armor .dragon-armor {
+    display: block;
+}
+
+.dragon.has-wings .dragon-wings {
+    display: block;
+}
+
+.dragon.has-tail .dragon-tail {
+    height: 44px;
+    box-shadow: 0 0 18px var(--accent);
+}
+
+.drag-hint {
+    text-align: center;
+    color: #e5d2d2;
+    font-size: 0.9rem;
+}
+
+.shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
+}
+
+.shop-card {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding: 14px;
+    border: 1px solid #8e4646;
+    border-radius: 12px;
+    background: #1a0606;
+}
+
+.shop-card.is-active {
+    border-color: var(--accent, #fff);
+}
+
+.shop-done {
+    color: #6ee7a8;
+    font-weight: 700;
+}
+
+.dragon-chip {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--accent), var(--body) 65%);
+    box-shadow: 0 0 22px #0008 inset;
+}
+
+.shop-card button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid #d09494;
+    border-radius: 8px;
+    background: #850e0e;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pet-attempts {
+    padding-left: 20px;
+    color: #e5d2d2;
+}
+
+@media (max-width: 520px) {
+    .wallet {
+        grid-template-columns: 1fr;
+    }
 }

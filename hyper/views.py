@@ -45,6 +45,9 @@ def base_html(request):
 def css_part(request):
     return render(request, "css.html")
 
+def js_part(request):
+    return render(request, "java.html")
+
 
 def themes(request):
     return render(request, "themes.html", {

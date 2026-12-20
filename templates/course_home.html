@@ -1,20 +1,251 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-<main class="topic-page" lang="ru">
-    <h1>Выбери курс</h1>
-    <p class="topic-intro">Читай темы, проверяй знания и следи за прогрессом.</p>
+<style>
+    .course-hero {
+        position: relative;
+        min-height: min(88vh, 820px);
+        display: grid;
+        place-items: end center;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(193, 18, 31, 0.35);
+    }
 
-    <div class="topic-grid">
+    .course-hero-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url("{% static 'img/cranes.jpg' %}");
+        background-size: cover;
+        background-position: center 30%;
+        filter: saturate(0.9) brightness(0.62);
+        z-index: 0;
+    }
+
+    .course-hero-veil {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(to bottom,
+                rgba(5, 2, 3, 0.58) 0%,
+                rgba(5, 2, 3, 0.24) 32%,
+                rgba(5, 2, 3, 0.86) 74%,
+                #050203 100%);
+        z-index: 1;
+    }
+
+    .course-leaf {
+        position: absolute;
+        width: clamp(260px, 42vw, 620px);
+        height: auto;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.95;
+    }
+
+    .course-leaf.tl { top: -8%; left: -12%; }
+    .course-leaf.br { bottom: -10%; right: -12%; transform: scale(-1, -1); opacity: 0.8; }
+
+    .course-hero-inner {
+        position: relative;
+        z-index: 3;
+        width: min(100%, 900px);
+        padding: 2.5rem 1.25rem 3.5rem;
+        text-align: center;
+    }
+
+    .course-dragon {
+        display: block;
+        width: clamp(210px, 32vw, 400px);
+        height: auto;
+        margin: 0 auto 0.5rem;
+        filter:
+            drop-shadow(0 0 42px rgba(255, 40, 40, 0.55))
+            drop-shadow(0 20px 46px rgba(0, 0, 0, 0.85));
+        animation: rise 7s ease-in-out infinite;
+    }
+
+    @keyframes rise {
+        50% { transform: translateY(-14px) scale(1.015); }
+    }
+
+    .course-title {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.6rem, 8vw, 5rem);
+        line-height: 1;
+        letter-spacing: 0.01em;
+        text-shadow: 0 0 38px rgba(255, 40, 40, 0.5), 0 10px 30px #000;
+    }
+
+    .course-lede {
+        max-width: 34rem;
+        margin: 1rem auto 0;
+        color: #e6c9c9;
+    }
+
+    .course-tagline {
+        margin: 1.4rem auto 0;
+        font-size: 0.72rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #ff9d9d;
+    }
+
+    /* Живой ритм каталога вместо ровной сетки */
+    .course-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem 1.5rem;
+        max-width: 62rem;
+        margin: 3rem auto 0;
+        padding-inline: 1.25rem;
+    }
+
+    .course-card {
+        position: relative;
+        display: grid;
+        gap: 0.55rem;
+        padding: 1.6rem 1.6rem 1.7rem;
+        border: 1px solid #3b1418;
+        border-radius: 16px;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.045), transparent 70%);
+        color: inherit;
+        text-decoration: none;
+        overflow: hidden;
+        transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .course-card:nth-child(even) { margin-top: 1.8rem; }
+    .course-card:nth-child(3) { margin-top: -0.4rem; }
+
+    .course-card::before {
+        content: "";
+        position: absolute;
+        top: -34px;
+        right: -34px;
+        width: 104px;
+        height: 104px;
+        border: 1px solid rgba(193, 18, 31, 0.45);
+        border-radius: 50%;
+    }
+
+    .course-card:hover,
+    .course-card:focus-visible {
+        border-color: #c1121f;
+        transform: translateY(-3px);
+        box-shadow: 0 18px 44px rgba(180, 0, 20, 0.35);
+    }
+
+    .course-card .glyph {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 10px;
+        background: rgba(193, 18, 31, 0.32);
+        color: #ffd0d0;
+        font-family: Georgia, serif;
+    }
+
+    .course-card h2 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.4rem;
+        text-align: left;
+    }
+
+    .course-card p { margin: 0; color: #b9959a; font-size: 0.95rem; }
+    .course-card .course-open {
+        color: #ff9d9d;
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .course-bud {
+        position: absolute;
+        top: 0.9rem;
+        right: 0.9rem;
+        width: 18px;
+        height: 18px;
+        border-radius: 60% 60% 55% 55%;
+        background: radial-gradient(circle at 35% 30%, #ff8b8b, #b3061a 70%);
+        box-shadow: 0 0 12px rgba(255, 70, 70, 0.7);
+    }
+
+    @media (max-width: 760px) {
+        .course-list { grid-template-columns: minmax(0, 1fr); }
+        .course-card:nth-child(even),
+        .course-card:nth-child(3) { margin-top: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .course-dragon { animation: none; }
+    }
+</style>
+
+<main lang="ru">
+    <section class="course-hero">
+        <div class="course-hero-bg" aria-hidden="true"></div>
+        <div class="course-hero-veil" aria-hidden="true"></div>
+
+        <svg class="course-leaf tl" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#0b0304">
+                <path d="M-20 -20c70 6 128 34 168 78 30 34 48 74 56 120-52-22-96-64-124-118C56 24 24 -4-20 -20z"/>
+                <path d="M40 -30c58 18 104 52 136 100 22 34 32 70 32 108-46-30-80-78-98-134C96 8 74 -14 40 -30z" opacity=".85"/>
+                <path d="M-30 60c64 14 116 46 152 92 26 34 40 72 44 114-54-24-100-66-130-122C18 108-2 84-30 60z" opacity=".7"/>
+            </g>
+            <g stroke="#5c0a12" stroke-width="1.6" fill="none" opacity=".5">
+                <path d="M-10 10c60 22 106 60 134 110"/>
+                <path d="M14 44c48 26 86 62 108 106"/>
+            </g>
+            <g fill="#c1121f" opacity=".8">
+                <circle cx="96" cy="150" r="4.2"/>
+                <circle cx="162" cy="98" r="3.4"/>
+                <circle cx="58" cy="196" r="3.8"/>
+            </g>
+        </svg>
+
+        <svg class="course-leaf br" viewBox="0 0 400 300" aria-hidden="true">
+            <g fill="#080203">
+                <path d="M-20 -20c70 6 128 34 168 78 30 34 48 74 56 120-52-22-96-64-124-118C56 24 24 -4-20 -20z" opacity=".9"/>
+                <path d="M-30 80c60 20 106 56 136 104 20 32 30 66 32 100-50-30-88-76-110-130C14 130-6 104-30 80z" opacity=".7"/>
+            </g>
+            <g fill="#e04b4b" opacity=".7">
+                <circle cx="120" cy="150" r="3.4"/>
+                <circle cx="70" cy="200" r="2.8"/>
+            </g>
+        </svg>
+
+        <div class="course-hero-inner">
+            <img
+                class="course-dragon"
+                src="{% static 'img/dragon.png' %}"
+                alt="Красный дракон"
+            >
+
+            <p class="course-tagline">Dragon Learn</p>
+            <h1 class="course-title">Выбери курс</h1>
+            <p class="course-lede">
+                Читай темы, проверяй знания и следи за прогрессом.
+                Начни с HTML, дойди до Python и прокачай своего дракона.
+            </p>
+        </div>
+    </section>
+
+    <section class="course-list">
         {% for course in courses %}
-            <a class="topic-card" href="{% url 'course_detail' course.slug %}">
+            <a class="course-card" href="{% url 'course_detail' course.slug %}">
+                <span class="course-bud" aria-hidden="true"></span>
+                <span class="glyph">{{ course.title|slice:":2" }}</span>
                 <h2>{{ course.title }}</h2>
                 <p>{{ course.description }}</p>
-                <span class="topic-open">Открыть курс &rarr;</span>
+                <span class="course-open">Открыть курс &rarr;</span>
             </a>
+        {% empty %}
+            <p>Курсы пока не добавлены.</p>
         {% endfor %}
-    </div>
-
-    <!-- Здесь можно добавить свои блоки главной страницы. -->
+    </section>
 </main>
 {% endblock content %}
