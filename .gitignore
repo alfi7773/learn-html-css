@@ -1,9 +1,9 @@
-media/
+# media/
 __py_cache__
 venv
 .idea
-db.sqlite3
-makemigrations/
+# db.sqlite3
+# makemigrations/
 __pycache__/
 *.pyc
 static/static_root/
