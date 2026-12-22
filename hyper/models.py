@@ -1,5 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
+from imagekit.models import ProcessedImageField
+from imagekit.processors import ResizeToFit
 
 from hyper.courses import Course
 
@@ -52,12 +54,17 @@ class MoreAboutThemes(models.Model):
         related_name="details",
     )
     description = models.TextField("описание")
-    image = models.ImageField(
-        "изображение с объяснением",
+    image = ProcessedImageField(
+        verbose_name="изображение с объяснением",
         upload_to="themes/",
+        processors=[ResizeToFit(1200, 1200)],
+        format="JPEG",
+        options={"quality": 80, "optimize": True},
         blank=True,
         null=True,
     )
+
+
     more_descriptoin = models.TextField(
         "подробное объяснение", blank=True, null=True
     )

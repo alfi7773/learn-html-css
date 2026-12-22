@@ -46,6 +46,9 @@ INSTALLED_APPS = [
     'pet',
     'community',
     'final_exam',
+
+    "imagekit",
+
 ]
 
 MIDDLEWARE = [
