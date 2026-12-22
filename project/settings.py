@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'tests',
     'pet',
     'community',
+    'final_exam',
 ]
 
 MIDDLEWARE = [

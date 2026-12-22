@@ -4,11 +4,11 @@
 <div class="tests">
     <div class="test-header">
         <h1>{{ level.title }}</h1>
-        <p>Выберите один ответ на каждый вопрос.</p>
+        <p>В некоторых вопросах можно выбрать несколько ответов.</p>
     </div>
 
     {% if setup_error %}
-        <p>{{ setup_error }}</p>
+        <p role="alert">{{ setup_error }}</p>
     {% else %}
         <form method="post">
             {% csrf_token %}
@@ -16,6 +16,10 @@
             {% for row in rows %}
                 <fieldset class="question-card">
                     <legend>{{ forloop.counter }}. {{ row.text }}</legend>
+
+                    {% if row.multiple %}
+                        <p>Отметьте все правильные варианты.</p>
+                    {% endif %}
 
                     {% if row.error %}
                         <p id="error-{{ row.id }}" role="alert">{{ row.error }}</p>
@@ -25,12 +29,12 @@
                         {% for answer in row.answers %}
                             <label class="answer">
                                 <input
-                                    type="radio"
+                                    type="{% if row.multiple %}checkbox{% else %}radio{% endif %}"
                                     name="{{ row.field_name }}"
-                                    value="{{ answer.pk }}"
-                                    {% if row.selected_id == answer.pk %}checked{% endif %}
+                                    value="{{ answer.id }}"
+                                    {% if answer.checked %}checked{% endif %}
                                     {% if row.error %}aria-describedby="error-{{ row.id }}"{% endif %}
-                                    required
+                                    {% if not row.multiple %}required{% endif %}
                                 >
                                 <span>{{ answer.text }}</span>
                             </label>
@@ -45,6 +49,10 @@
         </form>
     {% endif %}
 
-    <p><a href="{% url 'tests' %}">Вернуться к уровням</a></p>
+    <p>
+        <a href="{% url 'tests' %}?course={{ level.course|urlencode }}">
+            Вернуться к уровням
+        </a>
+    </p>
 </div>
 {% endblock content %}

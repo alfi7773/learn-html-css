@@ -27,6 +27,7 @@ urlpatterns = [
     path('test/', include('tests.urls')),
     path("pet/", include("pet.urls")),
     path("community/", include("community.urls")),
+    path("exams/", include("final_exam.urls")),
 ]
 
 if settings.DEBUG:
@@ -34,3 +35,11 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,
     )
+
+from django.conf import settings
+from django.urls import re_path
+from django.views.static import serve
+
+urlpatterns += [
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+]

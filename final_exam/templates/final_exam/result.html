@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="tests">
+<h1>Итоговый экзамен: {{ exam.level.title }}</h1>
+<p>Правильных ответов: {{ attempt.score }} из {{ attempt.questions|length }}</p>
+<p>Результат по ответам: {{ raw|floatformat:2 }}%</p>
+<p>Штраф: {{ penalty }} процентных пунктов.</p>
+<p><strong>Итог: {{ final|floatformat:2 }}%</strong></p>
+<h2>Журнал предупреждений</h2>
+<ul>{% for event in events %}<li>{{ event }}: страница экзамена была скрыта.</li>{% empty %}<li>Предупреждений не записано.</li>{% endfor %}</ul>
+</main>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="study-panel" lang="ru">
+    <h1>Рейтинг учеников</h1>
+    <p>Общий рейтинг по всем курсам, независимо от учебной группы.</p>
+
+    <div class="progress-card">
+        {% if my_rank %}
+            <h2>Твоё место: {{ my_rank.place }} из {{ ranked_count }}</h2>
+            <p>
+                Средний результат: <strong>{{ my_rank.percent|floatformat:2 }}%</strong>.
+                Уровней с результатом: {{ my_rank.level_count }}.
+            </p>
+        {% elif request.user.is_staff or request.user.is_superuser %}
+            <p>Аккаунты администрации не участвуют в рейтинге.</p>
+        {% else %}
+            <h2>У тебя пока нет места</h2>
+            <p>Пройди первый тест после входа, чтобы появиться в рейтинге.</p>
+            <a href="{% url 'tests' %}">Перейти к тестам</a>
+        {% endif %}
+    </div>
+
+    <div class="group-ranking">
+        <h2>Топ-20</h2>
+        <p>Учитывается последняя попытка по каждому уровню.</p>
+
+        {% if ranking %}
+            <div class="group-ranking-scroll">
+                <table aria-label="Общий рейтинг учеников">
+                    <thead>
+                        <tr>
+                            <th scope="col">Место</th>
+                            <th scope="col">Ученик</th>
+                            <th scope="col">Результат</th>
+                            <th scope="col">Уровней</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in ranking %}
+                            <tr{% if row.user_id == request.user.pk %} class="ranking-leader"{% endif %}>
+                                <td>{{ row.place }}</td>
+                                <th scope="row">
+                                    {{ row.name }}
+                                    {% if row.user_id == request.user.pk %} (ты){% endif %}
+                                </th>
+                                <td>{{ row.percent|floatformat:2 }}%</td>
+                                <td>{{ row.level_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>В рейтинге пока никого нет.</p>
+        {% endif %}
+    </div>
+
+    <a href="{% url 'progress' %}">К моему прогрессу</a>
+</main>
+{% endblock content %}

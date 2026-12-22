@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="tests">
+    <h1>Итоговые экзамены</h1>
+    <p>Экзамен сдаётся один раз. Отсчёт времени не останавливается.</p>
+
+    {% for exam in exams %}
+        <article class="question-card">
+            <h2>{{ exam.level.title }}</h2>
+            <p>Время: {{ exam.minutes }} мин.</p>
+            <a class="finish-test" href="{% url 'final_exam:page' exam.id %}">Открыть экзамен</a>
+        </article>
+    {% empty %}
+        <p>Опубликованных экзаменов пока нет.</p>
+    {% endfor %}
+</main>
+{% endblock %}

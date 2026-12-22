@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+{% block content %}
+<main class="tests">
+<h1>{{ exam.level.title }}</h1>
+<p>Осталось: <strong id="exam-clock">Загрузка таймера</strong></p>
+<p id="exam-warnings" role="status">Записано предупреждений: {{ count }}</p>
+<p id="exam-save" role="status"></p>
+<form method="post" id="exam-form" data-remaining="{{ remaining|unlocalize }}">
+{% csrf_token %}
+{% for row in rows %}
+<fieldset class="question-card">
+<legend>{{ forloop.counter }}. {{ row.text }}</legend>
+{% if row.multiple %}<p>Отметьте все правильные варианты.</p>{% endif %}
+{% for option in row.options %}
+<label class="answer"><input type="{% if row.multiple %}checkbox{% else %}radio{% endif %}" name="q_{{ row.id }}" value="{{ option.id }}" {% if option.checked %}checked{% endif %}> {{ option.text }}</label>
+{% endfor %}
+</fieldset>
+{% endfor %}
+<button class="finish-test" name="action" value="finish">Сдать экзамен</button>
+</form>
+</main>
+<script src="{% static 'final_exam/exam.js' %}" defer></script>
+{% endblock %}

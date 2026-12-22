@@ -13,6 +13,8 @@ from tests.models import TestResult
 
 from .forms import LoginForm, RegisterForm
 from .study_models import StudyGroup, StudyProfile
+from fractions import Fraction
+
 
 
 def _safe_next(request):
@@ -188,4 +190,62 @@ def group_progress(request, group_id):
     return render(request, "my_user/group_progress.html", {
         "group": group,
         "students": students,
+    })
+
+@login_required(login_url="login")
+@require_GET
+def leaderboard(request):
+    latest = {}
+    attempts = (
+        _attempts()
+        .filter(
+            total__gt=0,
+            user__is_active=True,
+            user__is_staff=False,
+            user__is_superuser=False,
+        )
+        .select_related("user")
+    )
+
+    for attempt in attempts.iterator():
+        key = (attempt.user_id, attempt.level_id)
+        latest.setdefault(key, attempt)
+
+    by_student = {}
+    for attempt in latest.values():
+        row = by_student.setdefault(attempt.user_id, {
+            "user_id": attempt.user_id,
+            "name": attempt.user.get_username(),
+            "points": Fraction(0),
+            "level_count": 0,
+        })
+        row["points"] += Fraction(attempt.score * 100, attempt.total)
+        row["level_count"] += 1
+
+    ranking = list(by_student.values())
+    for row in ranking:
+        row["average"] = row["points"] / row["level_count"]
+        row["percent"] = float(row["average"])
+
+    ranking.sort(key=lambda row: (
+        -row["average"],
+        -row["level_count"],
+        row["name"].casefold(),
+        row["user_id"],
+    ))
+
+    previous = None
+    place = 0
+
+    for position, row in enumerate(ranking, start=1):
+        rank_key = (row["average"], row["level_count"])
+        if rank_key != previous:
+            place = position
+            previous = rank_key
+        row["place"] = place
+
+    return render(request, "my_user/leaderboard.html", {
+        "my_rank": by_student.get(request.user.pk),
+        "ranking": ranking[:20],
+        "ranked_count": len(ranking),
     })

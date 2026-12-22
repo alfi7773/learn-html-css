@@ -234,18 +234,26 @@
         </div>
     </section>
 
-    <section class="course-list">
+    <section class="course-list" id="courses" aria-labelledby="courses-title">
+    <h2 id="courses-title">Курсы</h2>
+
+    <div class="course-rows">
         {% for course in courses %}
-            <a class="course-card" href="{% url 'course_detail' course.slug %}">
-                <span class="course-bud" aria-hidden="true"></span>
-                <span class="glyph">{{ course.title|slice:":2" }}</span>
-                <h2>{{ course.title }}</h2>
-                <p>{{ course.description }}</p>
-                <span class="course-open">Открыть курс &rarr;</span>
+            <a class="course-row" href="{% url 'course_detail' course.slug %}">
+                <!-- <span class="course-number" aria-hidden="true"> -->
+                    {{ forloop.counter|stringformat:"02d" }}
+                </span>
+                <div class="course-copy">
+                    <h3>{{ course.title }}</h3>
+                    <p>{{ course.description }}</p>
+                </div>
+                <!-- <span class="course-arrow" aria-hidden="true">&rarr;</span> -->
             </a>
         {% empty %}
             <p>Курсы пока не добавлены.</p>
         {% endfor %}
-    </section>
+    </div>
+</section>
+
 </main>
 {% endblock content %}

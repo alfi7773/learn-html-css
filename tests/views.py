@@ -2,9 +2,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
-from pet.models import Pet
 from hyper.courses import get_course_or_404
-
+from pet.models import Pet
 
 from .models import Level, TestResult
 
@@ -39,58 +38,78 @@ def test(request, level_id):
     review = []
     score = 0
     has_errors = False
-    setup_error = ""
+    setup_error = "" if questions else "На этом уровне пока нет вопросов."
 
-    if not questions:
-        setup_error = "На этом уровне пока нет вопросов."
-
-    for question in questions:
+    for number, question in enumerate(questions, start=1):
         answers = sorted(question.answers.all(), key=lambda answer: answer.pk)
-        by_id = {str(answer.pk): answer for answer in answers}
+        valid_ids = {str(answer.pk) for answer in answers}
         correct_answers = [answer for answer in answers if answer.is_correct]
+        correct_ids = {str(answer.pk) for answer in correct_answers}
+        multiple = len(correct_answers) > 1
         field_name = f"question_{question.pk}"
 
-        if not setup_error and (len(answers) < 2 or len(correct_answers) != 1):
+        if not setup_error and (len(answers) < 2 or not correct_answers):
             setup_error = (
-                f"Проверьте вопрос №{len(rows) + 1} (ID {question.pk}): "
+                f"Проверьте вопрос №{number} (ID {question.pk}): "
                 f"«{question.text}». Вариантов ответа: {len(answers)}, "
                 f"отмечено правильных: {len(correct_answers)}. "
-                "Нужно минимум два варианта и ровно один правильный."
+                "Нужно минимум два варианта и хотя бы один правильный ответ."
             )
 
         values = request.POST.getlist(field_name) if submitted else []
-        selected = by_id.get(values[0]) if len(values) == 1 else None
+        selected_ids = set(values)
         error = ""
 
         if submitted:
-            if selected is None:
-                error = "Выберите один из вариантов для этого вопроса."
+            valid_selection = (
+                bool(values)
+                and len(values) == len(selected_ids)
+                and selected_ids.issubset(valid_ids)
+                and (multiple or len(values) == 1)
+            )
+
+            if not valid_selection:
+                error = (
+                    "Выберите хотя бы один вариант из списка."
+                    if multiple
+                    else "Выберите один вариант из списка."
+                )
                 has_errors = True
-            elif len(correct_answers) == 1:
-                correct = correct_answers[0]
-                is_correct = selected.pk == correct.pk
+            else:
+                is_correct = selected_ids == correct_ids
                 score += int(is_correct)
                 review.append({
                     "question": question.text,
-                    "selected": selected.text,
-                    "correct": correct.text,
+                    "selected": ", ".join(
+                        answer.text
+                        for answer in answers
+                        if str(answer.pk) in selected_ids
+                    ),
+                    "correct": ", ".join(
+                        answer.text for answer in correct_answers
+                    ),
                     "is_correct": is_correct,
-                    "explanation": question.explanation.strip(),
+                    "explanation": (question.explanation or "").strip(),
                 })
 
         rows.append({
             "id": question.pk,
             "text": question.text,
             "field_name": field_name,
-            "answers": answers,
-            "selected_id": selected.pk if selected else None,
+            "multiple": multiple,
+            "answers": [
+                {
+                    "id": answer.pk,
+                    "text": answer.text,
+                    "checked": str(answer.pk) in selected_ids,
+                }
+                for answer in answers
+            ],
             "error": error,
         })
 
     if submitted and not has_errors and not setup_error:
         total = len(questions)
-
-        # Переносим гостевые попытки на пользователя после входа.
         guest_results = request.session.pop("guest_test_results", [])
 
         attempt = TestResult.objects.create(
@@ -119,16 +138,11 @@ def test(request, level_id):
 
         return redirect("result", result_id=attempt.pk)
 
-    return render(
-        request,
-        "test/level.html",
-        {
-            "level": level,
-            "rows": rows,
-            "setup_error": setup_error,
-        },
-        status=400 if submitted else 200,
-    )
+    return render(request, "test/level.html", {
+        "level": level,
+        "rows": rows,
+        "setup_error": setup_error,
+    }, status=400 if submitted else 200)
 
 
 @require_GET
